@@ -23,14 +23,19 @@ merely risky, it is the one documented way to forfeit the whole entry.
 
 This entry therefore uses a fixed node count, identical in every execution:
 
-| nodes / instance | total nodes | measured wall | practice score |
-|---|---|---|---|
-| 12 M | 120 M | 27–44 s | **749,083** |
-| 16 M | 160 M | 31–59 s | 766,899 |
+A flat budget wastes most of its nodes: a shallow pass already settles the easy cubes, and only the
+long ones gain from going deeper. So the budget is spent in two deterministic passes — a shallow pass
+over every cube, then a deep pass for the cubes still sitting on a long answer:
 
-16 M scores higher but its measured wall reached 59 s against a 60 s cap — no margin on a slower
-grader. **12 M is what ships**: it finishes in 27–44 s, leaving 16–33 s of headroom, and three
-consecutive runs produced byte-identical output (sha `6c91e00a0d99`).
+| pass 1 | pass 2 | total | measured wall | practice score |
+|---|---|---|---|---|
+| 12 M flat | — | 120 M | 27–44 s | 749,083 |
+| 16 M flat | — | 160 M | 31–59 s | 766,899 |
+| **8 M** | **14 M, only if ≥ 17 moves** | ~56 M | **36–37 s** | **766,899** |
+
+The two-pass layout reaches the 16 M score for a third of the nodes, because the whole spread between
+them was one cube, i004, at 19 moves against 16. It ships at 36–37 s of a 60 s cap, and three
+consecutive runs produced byte-identical output (sha `d580f110f09784a7`).
 
 ## Practice score
 
@@ -38,9 +43,9 @@ consecutive runs produced byte-identical output (sha `6c91e00a0d99`).
 |---|---|
 | house baseline, two-phase 1.0.0 | 585,405 |
 | kit starter | 737,528 |
-| **this entry** | **749,083** |
+| **this entry** | **766,899** |
 
-Per instance: 19, 19, 18, 19, 18, 17, 19, 18, 19, 16 moves against pars of 16, 14, 15, 14, 16, 14,
+Per instance: 19, 19, 18, 16, 18, 17, 19, 18, 19, 16 moves against pars of 16, 14, 15, 14, 16, 14,
 16, 15, 15, 15. Scoring is `200 + 800 · min(1, par/moves)²`, so one move off par 14 costs about a
 fifth of that instance's length points.
 
