@@ -25,17 +25,25 @@ This entry therefore uses a fixed node count, identical in every execution:
 
 A flat budget wastes most of its nodes: a shallow pass already settles the easy cubes, and only the
 long ones gain from going deeper. So the budget is spent in two deterministic passes — a shallow pass
-over every cube, then a deep pass for the cubes still sitting on a long answer:
+over every cube, then a deep pass for the cubes still sitting on a long answer.
 
-| pass 1 | pass 2 | total | measured wall | practice score |
-|---|---|---|---|---|
-| 12 M flat | — | 120 M | 27–44 s | 749,083 |
-| 16 M flat | — | 160 M | 31–59 s | 766,899 |
-| **8 M** | **14 M, only if ≥ 17 moves** | ~56 M | **36–37 s** | **766,899** |
+### Why the budget is smaller than the best score I could reach
 
-The two-pass layout reaches the 16 M score for a third of the nodes, because the whole spread between
-them was one cube, i004, at 19 moves against 16. It ships at 36–37 s of a 60 s cap, and three
-consecutive runs produced byte-identical output (sha `d580f110f09784a7`).
+I could reach 766,899. I am not shipping it. Measured wall time on one idle machine, four runs each:
+
+| pass 1 | pass 2 | score | wall, 4 runs | spread | x2 (slower grader) |
+|---|---|---|---|---|---|
+| 8 M | 14 M | 766,899 | 41, 66, 71 s | **30 s** | 82–142 s — over the cap |
+| 12 M flat | — | 749,083 | 27–44 s | 17 s | 54–88 s — no margin |
+| **4 M** | **8 M** | **737,528** | **22.8, 25.0, 22.4, 22.8 s** | **2.5 s** | **45–50 s** |
+
+The 60 s wall is for the whole set, and a run past it earns nothing on any column — the entry has no
+score, ranks below every scored entry and takes no reward. Under that rule a configuration whose own
+measured wall swings by 30 s on an idle machine is not a better entry than one that finishes in 23 s
+every time; it is a coin flip on forfeiting everything. The deeper budget is worth 29,371 points and
+risks the entire entry, so the shallow one ships.
+
+Three consecutive runs at 4 M / 8 M produced byte-identical output (sha `04fae3229e905a8f`).
 
 ## Practice score
 
@@ -43,9 +51,9 @@ consecutive runs produced byte-identical output (sha `d580f110f09784a7`).
 |---|---|
 | house baseline, two-phase 1.0.0 | 585,405 |
 | kit starter | 737,528 |
-| **this entry** | **766,899** |
+| **this entry** | **737,528** |
 
-Per instance: 19, 19, 18, 16, 18, 17, 19, 18, 19, 16 moves against pars of 16, 14, 15, 14, 16, 14,
+Per instance: 19, 19, 19, 19, 18, 18, 19, 18, 19, 16 moves against pars of 16, 14, 15, 14, 16, 14,
 16, 15, 15, 15. Scoring is `200 + 800 · min(1, par/moves)²`, so one move off par 14 costs about a
 fifth of that instance's length points.
 
@@ -54,5 +62,7 @@ fifth of that instance's length points.
 - **Deeper phase 1** (`d1 <= 18` instead of 15, the starter's own ceiling): no score change at all,
   and the wall blew out to 56–71 s. The node ceiling, not the depth loop, is what bounds the result
   on these cubes.
+- **A third pass at 48 M for cubes still on 19 moves**: 63 s, score unchanged. Whatever stops those
+  cubes, more nodes do not move it.
 - **A wall-clock deadline** at 40 s/56 s: reached 766,899, but it is the documented forfeit. Replaced
   with the fixed node count above.

@@ -18,8 +18,8 @@ const ids = readdirSync(I).sort();
 // one flat share: a shallow pass that settles the easy cubes, then a deep pass for the cubes still
 // sitting on a long answer. That buys the i004 result without paying 16 M on cubes that never needed
 // it, which is what keeps the whole set inside the cap.
-const PASS1 = 8000000;    // every cube
-const PASS2 = 14000000;   // only cubes whose answer is still long
+const PASS1 = 4000000;    // every cube
+const PASS2 = 8000000;   // only cubes whose answer is still long
 const LONG = 17;          // a cube answered in this many moves or more gets the deep pass
 
 const cubes = [];
